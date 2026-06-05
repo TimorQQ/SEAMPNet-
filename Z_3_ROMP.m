@@ -1,0 +1,163 @@
+%%  ROMP
+clear all;
+close all;
+clc;
+
+%% ROMP 50psi
+
+% 原信号50psi
+pathname = 'D:\DDD\20230913-matlab_code\shock_data\50psi\';
+filename = '20170106_100507(设备1)(通道4).mat';
+
+load([pathname,filename],'DataMemory');
+DataMemory4096 = DataMemory(1:4096,1);
+
+x=DataMemory4096;
+
+%-------先验信息-------
+%观测值个数 
+% 0.5:2048
+% 0.4:1639
+% 0.3:1229
+% 0.25:1024
+% 0.1:410
+% 0.04:164
+% 0.01:41
+CRM=[2048,1639,1229,1024,410,164,41];
+M = CRM(1);%观测值个数
+
+N = 4096;%信号x的长度
+K = 50;%信号x的稀疏度
+
+%稀疏矩阵 x本身是稀疏的，定义稀疏矩阵为单位阵x=Psi*theta
+%  Psi=dwtmtx( N,'sym9',8);
+%  Psi=fft(eye(N,N))/sqrt(N);
+%  Psi=dwtmtx( N,'sym9',5);
+ Psi = dwtmtx(N,'db10',7); 
+
+%测量矩阵为高斯矩阵
+Phi = randn(M,N)/sqrt(N);
+%传感矩阵 恢复矩阵(测量矩阵*正交反变换矩阵) 
+A = Phi * Psi';
+%得到观测向量y
+y = Phi * x;
+
+% 恢复重构信号x
+tic %开始计时 
+    theta = CS_ROMP( y,A,K );  
+    x_r = Psi'* theta;% x=Psi * theta  
+toc %计时结束 
+    ROMP_x = x_r;
+figure;  
+    plot(ROMP_x,'b');%绘出x的恢复信号  
+    hold on;  
+    plot(x,'r');%绘出原信号x  
+    hold off;  
+    legend('ROMP','Original')
+    title("50psi");
+%误差指标   nmse-归一化均方误差    rmse-均方根误差            
+ROMP_nmse=norm(ROMP_x-x)/norm(x)
+% ROMP_rmse=norm(ROMP_x-x)
+
+
+%% ROMP 15psi
+clear all;
+close all;
+clc;
+% 原信号15psi
+pathname = 'D:\DDD\20230913-matlab_code\shock_data\15psi\';
+filename1 = '20170106_132315(设备2)(通道5).mat';
+filename2 = '20190507_142957(设备1)(通道1).mat';
+
+filename= filename2;
+
+load([pathname,filename],'DataMemory');
+DataMemory4096 = DataMemory(1:4096,1);
+
+x=DataMemory4096;
+
+%-------先验信息-------
+M = 1024;%观测值个数
+N = 4096;%信号x的长度
+K = 40;%信号x的稀疏度
+
+%稀疏矩阵 x本身是稀疏的，定义稀疏矩阵为单位阵x=Psi*theta
+%  Psi=dwtmtx( N,'sym9',8);
+%  Psi=fft(eye(N,N))/sqrt(N);
+%  Psi=dwtmtx( N,'sym9',5);
+ Psi = dwtmtx(N,'db10',7); 
+
+%测量矩阵为高斯矩阵
+Phi = randn(M,N)/sqrt(N);
+%传感矩阵 恢复矩阵(测量矩阵*正交反变换矩阵) 
+A = Phi * Psi';
+%得到观测向量y
+y = Phi * x;
+
+% 恢复重构信号x
+tic %开始计时 
+    theta = CS_ROMP( y,A,K );  
+    x_r = Psi'* theta;% x=Psi * theta  
+toc %计时结束 
+    ROMP_x = x_r;
+figure;  
+    plot(ROMP_x,'b');%绘出x的恢复信号  
+    hold on;  
+    plot(x,'r');%绘出原信号x  
+    hold off;  
+    legend('CoSaMP','Original')  
+    title("15psi");
+%误差指标   nmse-归一化均方误差    rmse-均方根误差            
+ROMP_nmse=norm(ROMP_x-x)/norm(x)
+ROMP_rmse=norm(ROMP_x-x)
+
+%% ROMP 5psi
+clear all;
+close all;
+clc;
+% 原信号5psi
+pathname = 'D:\DDD\20230913-matlab_code\shock_data\5psi\';
+filename1 = '20170106_132315(设备3)(通道3).mat';
+filename2 = '20190507_144931(设备1)(通道7).mat';
+
+filename= filename2;
+
+load([pathname,filename],'DataMemory');
+DataMemory4096 = DataMemory(1:4096,1);
+
+x=DataMemory4096;
+
+%-------先验信息-------
+M = 1024;%观测值个数
+N = 4096;%信号x的长度
+K = 10;%信号x的稀疏度
+
+%稀疏矩阵 x本身是稀疏的，定义稀疏矩阵为单位阵x=Psi*theta
+%  Psi=dwtmtx( N,'sym9',8);
+%  Psi=fft(eye(N,N))/sqrt(N);
+%  Psi=dwtmtx( N,'sym9',5);
+ Psi = dwtmtx(N,'db10',7); 
+
+%测量矩阵为高斯矩阵
+Phi = randn(M,N)/sqrt(N);
+%传感矩阵 恢复矩阵(测量矩阵*正交反变换矩阵) 
+A = Phi * Psi';
+%得到观测向量y
+y = Phi * x;
+
+% 恢复重构信号x
+tic %开始计时 
+    theta = CS_ROMP( y,A,K );  
+    x_r = Psi'* theta;% x=Psi * theta  
+toc %计时结束 
+    ROMP_x = x_r;
+figure;  
+    plot(ROMP_x,'b');%绘出x的恢复信号  
+    hold on;  
+    plot(x,'r');%绘出原信号x  
+    hold off;  
+    legend('ROMP','Original')  
+    title("5psi");
+%误差指标   nmse-归一化均方误差    rmse-均方根误差            
+ROMP_nmse=norm(ROMP_x-x)/norm(x)
+ROMP_rmse=norm(ROMP_x-x)
